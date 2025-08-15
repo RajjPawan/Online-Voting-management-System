@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - E-JanMat Digital Voting System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin-login.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <span>E-JanMat</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="about.html" class="nav-link">About</a>
+                </li>
+                <li class="nav-item">
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Voter Login</a>
+                <a href="admin-login.html" class="btn btn-primary active">Admin Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Login Section -->
+    <section class="admin-login-section">
+        <div class="container">
+            <div class="admin-login-container">
+                <div class="admin-login-header">
+                    <div class="admin-logo">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h1>Administrator Access</h1>
+                    <p>Secure login for system administrators</p>
+                    <div class="security-badges">
+                        <span class="security-badge">
+                            <i class="fas fa-lock"></i>
+                            Encrypted
+                        </span>
+                        <span class="security-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            Secure
+                        </span>
+                        <span class="security-badge">
+                            <i class="fas fa-eye-slash"></i>
+                            Private
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="admin-login-form-container">
+                    <form id="adminLoginForm" class="admin-login-form">
+                        <div class="form-group">
+                            <label for="adminUsername" class="form-label">
+                                <i class="fas fa-user-shield"></i>
+                                Admin Username
+                            </label>
+                            <input type="text" id="adminUsername" name="adminUsername" class="form-input" required>
+                            <div class="form-error" id="adminUsernameError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adminPassword" class="form-label">
+                                <i class="fas fa-key"></i>
+                                Password
+                            </label>
+                            <div class="password-input-group">
+                                <input type="password" id="adminPassword" name="adminPassword" class="form-input" required>
+                                <button type="button" class="password-toggle" id="adminPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-error" id="adminPasswordError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="adminOTP" class="form-label">
+                                <i class="fas fa-mobile-alt"></i>
+                                Two-Factor Authentication
+                            </label>
+                            <div class="otp-input-group">
+                                <input type="text" id="adminOTP" name="adminOTP" class="form-input" maxlength="6" placeholder="Enter 6-digit OTP" required>
+                                <button type="button" class="btn btn-outline btn-small" id="sendOTPBtn">
+                                    <i class="fas fa-paper-plane"></i>
+                                    Send OTP
+                                </button>
+                            </div>
+                            <div class="form-error" id="adminOTPError"></div>
+                            <small class="form-help">OTP will be sent to your registered mobile number</small>
+                        </div>
+                        
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="rememberAdmin" name="rememberAdmin">
+                                <span class="checkmark"></span>
+                                Remember this device for 30 days
+                            </label>
+                            <a href="#" class="forgot-password">Forgot Password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-large admin-login-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Access Admin Panel
+                        </button>
+                    </form>
+                    
+                    <div class="divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <div class="alternative-actions">
+                        <a href="login.html" class="btn btn-outline btn-large">
+                            <i class="fas fa-user"></i>
+                            Voter Login
+                        </a>
+                        <a href="index.html" class="btn btn-outline btn-large">
+                            <i class="fas fa-home"></i>
+                            Back to Home
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Demo Credentials for Development -->
+                <div class="demo-credentials">
+                    <h3><i class="fas fa-info-circle"></i> Demo Credentials</h3>
+                    <div class="demo-buttons">
+                        <button type="button" class="btn btn-outline btn-small btn-demo" onclick="fillDemoCredentials('admin')" style="color: #667eea; border-color: #667eea;">
+                            <i class="fas fa-user-shield"></i>
+                            Admin Demo
+                        </button>
+                        <button type="button" class="btn btn-outline btn-small btn-demo" onclick="fillDemoCredentials('superadmin')" style="color: #667eea; border-color: #667eea;">
+                            <i class="fas fa-crown"></i>
+                            Super Admin Demo
+                        </button>
+                    </div>
+                    <small class="demo-note">Remove these buttons in production</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>E-JanMat</h4>
+                    <p>Advanced digital voting system</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="login.html">Voter Login</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> admin@ejanmat.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-JanMat Digital Voting System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/session.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/admin-login.js"></script>
+</body>
+</html>

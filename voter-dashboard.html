@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard - Voter Management System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <span>E-JanMat</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="voter-dashboard.html" class="nav-link active">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="vote-now.html" class="nav-link">Vote Now</a>
+                </li>
+                <li class="nav-item">
+                    <a href="election-results.html" class="nav-link">Results</a>
+                </li>
+                <li class="nav-item">
+                    <a href="voter-profile.html" class="nav-link">Profile</a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <span>John Doe</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="voter-profile.html"><i class="fas fa-user"></i> My Profile</a>
+                        <a href="voter-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <section class="dashboard-header">
+        <div class="container">
+            <div class="welcome-section">
+                <div class="welcome-content">
+                    <h1>Welcome back, John Doe!</h1>
+                    <p>Your voter dashboard - stay informed and participate in democracy</p>
+                </div>
+                <div class="profile-picture">
+                    <img src="https://via.placeholder.com/100x100/667eea/ffffff?text=JD" alt="Profile Picture">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Quick Stats -->
+                <div class="stats-section">
+                    <h2>Quick Overview</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Registration Status</h3>
+                                <p class="stat-value">Active</p>
+                                <span class="stat-label">Verified Voter</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-vote-yea"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Voting Status</h3>
+                                <p class="stat-value">Eligible</p>
+                                <span class="stat-label">Ready to Vote</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Next Election</h3>
+                                <p class="stat-value">Dec 15, 2024</p>
+                                <span class="stat-label">General Election</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Elections -->
+                <div class="elections-section">
+                    <h2>Active Elections</h2>
+                    <div class="election-card active">
+                        <div class="election-header">
+                            <h3>General Election 2024</h3>
+                            <span class="election-status active">Active</span>
+                        </div>
+                        <div class="election-details">
+                            <p><i class="fas fa-calendar"></i> <strong>Voting Period:</strong> December 15 - December 20, 2024</p>
+                            <p><i class="fas fa-clock"></i> <strong>Time Remaining:</strong> <span id="timeRemaining">Loading...</span></p>
+                            <p><i class="fas fa-map-marker-alt"></i> <strong>Constituency:</strong> District 5, Capitol City</p>
+                        </div>
+                        <div class="election-actions">
+                            <a href="vote-now.html" class="btn btn-primary">
+                                <i class="fas fa-vote-yea"></i>
+                                Vote Now
+                            </a>
+                            <a href="election-details.html" class="btn btn-outline">
+                                <i class="fas fa-info-circle"></i>
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="notifications-section">
+                    <h2>Recent Notifications</h2>
+                    <div class="notification-list">
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Election Reminder</h4>
+                                <p>General Election 2024 is now active. Cast your vote before December 20, 2024.</p>
+                                <span class="notification-time">2 hours ago</span>
+                            </div>
+                            <button class="mark-read-btn" title="Mark as read">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Registration Approved</h4>
+                                <p>Your voter registration has been approved. You are now eligible to vote.</p>
+                                <span class="notification-time">1 day ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>System Update</h4>
+                                <p>New security features have been added to the voting system.</p>
+                                <span class="notification-time">3 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-section">
+                    <h2>Quick Actions</h2>
+                    <div class="actions-grid">
+                        <a href="vote-now.html" class="action-card primary">
+                            <div class="action-icon">
+                                <i class="fas fa-vote-yea"></i>
+                            </div>
+                            <h3>Cast Your Vote</h3>
+                            <p>Participate in the current election</p>
+                        </a>
+                        
+                        <a href="election-results.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h3>View Results</h3>
+                            <p>Check election results and statistics</p>
+                        </a>
+                        
+                        <a href="voter-profile.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-user-edit"></i>
+                            </div>
+                            <h3>Update Profile</h3>
+                            <p>Modify your personal information</p>
+                        </a>
+                        
+                        <a href="voter-settings.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <h3>Settings</h3>
+                            <p>Manage your account preferences</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>E-JanMat</h4>
+                    <p>Empowering democracy through technology</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="voter-dashboard.html">Dashboard</a></li>
+                        <li><a href="vote-now.html">Vote Now</a></li>
+                        <li><a href="election-results.html">Results</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> support@e-janmat.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Voter Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html> 

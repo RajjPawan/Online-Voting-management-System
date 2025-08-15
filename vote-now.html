@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Now - Voter Management System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/vote.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <span>E-JanMat</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="voter-dashboard.html" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="vote-now.html" class="nav-link active">Vote Now</a>
+                </li>
+                <li class="nav-item">
+                    <a href="election-results.html" class="nav-link">Results</a>
+                </li>
+                <li class="nav-item">
+                    <a href="voter-profile.html" class="nav-link">Profile</a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <span>John Doe</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="voter-profile.html"><i class="fas fa-user"></i> My Profile</a>
+                        <a href="voter-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Vote Header -->
+    <section class="vote-header">
+        <div class="container">
+            <div class="vote-header-content">
+                <h1>Cast Your Vote</h1>
+                <p>General Election 2024 - District 5, Capitol City</p>
+                <div class="election-info">
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Voting Period: December 15 - December 20, 2024</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Time Remaining: <span id="voteTimeRemaining">Loading...</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voting Process -->
+    <section class="voting-process">
+        <div class="container">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Select Candidate</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Confirm Choice</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Verify & Submit</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Candidate Selection -->
+            <div class="vote-step active" id="step1">
+                <div class="step-header">
+                    <h2>Step 1: Select Your Candidate</h2>
+                    <p>Choose the candidate you want to vote for by clicking on their card below.</p>
+                </div>
+
+                <div class="candidates-grid">
+                    <div class="candidate-card" data-candidate-id="1">
+                        <div class="candidate-photo">
+                            <img src="https://via.placeholder.com/150x150/667eea/ffffff?text=JD" alt="John Smith">
+                        </div>
+                        <div class="candidate-info">
+                            <h3>John Smith</h3>
+                            <p class="party">Democratic Party</p>
+                            <div class="party-symbol">
+                                <i class="fas fa-dove"></i>
+                            </div>
+                        </div>
+                        <div class="candidate-description">
+                            <p>Experienced leader with 15+ years in public service. Focus on education, healthcare, and economic development.</p>
+                        </div>
+                        <div class="select-indicator">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="candidate-card" data-candidate-id="2">
+                        <div class="candidate-photo">
+                            <img src="https://via.placeholder.com/150x150/e74c3c/ffffff?text=MS" alt="Mary Johnson">
+                        </div>
+                        <div class="candidate-info">
+                            <h3>Mary Johnson</h3>
+                            <p class="party">Republican Party</p>
+                            <div class="party-symbol">
+                                <i class="fas fa-elephant"></i>
+                            </div>
+                        </div>
+                        <div class="candidate-description">
+                            <p>Business leader and community advocate. Committed to fiscal responsibility and job creation.</p>
+                        </div>
+                        <div class="select-indicator">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="candidate-card" data-candidate-id="3">
+                        <div class="candidate-photo">
+                            <img src="https://via.placeholder.com/150x150/27ae60/ffffff?text=RL" alt="Robert Lee">
+                        </div>
+                        <div class="candidate-info">
+                            <h3>Robert Lee</h3>
+                            <p class="party">Independent</p>
+                            <div class="party-symbol">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                        </div>
+                        <div class="candidate-description">
+                            <p>Independent candidate focused on bipartisan solutions and community-driven policies.</p>
+                        </div>
+                        <div class="select-indicator">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-primary btn-large" id="nextStep1" disabled>
+                        Continue to Confirmation
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Confirmation -->
+            <div class="vote-step" id="step2">
+                <div class="step-header">
+                    <h2>Step 2: Confirm Your Choice</h2>
+                    <p>Please review your selection before proceeding to verification.</p>
+                </div>
+
+                <div class="confirmation-card">
+                    <div class="selected-candidate">
+                        <div class="candidate-photo">
+                            <img id="confirmPhoto" src="" alt="Selected Candidate">
+                        </div>
+                        <div class="candidate-details">
+                            <h3 id="confirmName"></h3>
+                            <p class="party" id="confirmParty"></p>
+                            <div class="party-symbol" id="confirmSymbol"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="confirmation-message">
+                        <p><strong>Are you sure you want to vote for this candidate?</strong></p>
+                        <p class="warning">Once you proceed to the next step, you cannot change your selection.</p>
+                    </div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-outline btn-large" id="backStep2">
+                        <i class="fas fa-arrow-left"></i>
+                        Go Back
+                    </button>
+                    <button class="btn btn-primary btn-large" id="nextStep2">
+                        Proceed to Verification
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Verification & Submit -->
+            <div class="vote-step" id="step3">
+                <div class="step-header">
+                    <h2>Step 3: Verify & Submit Your Vote</h2>
+                    <p>Complete the verification process to submit your vote securely.</p>
+                </div>
+
+                <div class="verification-section">
+                    <div class="otp-section">
+                        <h3>OTP Verification</h3>
+                        <p>Enter the 6-digit OTP sent to your registered email address.</p>
+                        
+                        <div class="otp-input-group">
+                            <input type="text" class="otp-input" maxlength="1" data-index="0">
+                            <input type="text" class="otp-input" maxlength="1" data-index="1">
+                            <input type="text" class="otp-input" maxlength="1" data-index="2">
+                            <input type="text" class="otp-input" maxlength="1" data-index="3">
+                            <input type="text" class="otp-input" maxlength="1" data-index="4">
+                            <input type="text" class="otp-input" maxlength="1" data-index="5">
+                        </div>
+                        
+                        <div class="otp-actions">
+                            <button class="btn btn-outline" id="resendOTP">
+                                <i class="fas fa-redo"></i>
+                                Resend OTP
+                            </button>
+                            <span class="otp-timer" id="otpTimer">Resend available in <span id="countdown">60</span>s</span>
+                        </div>
+                    </div>
+
+                    <div class="final-confirmation">
+                        <h3>Final Confirmation</h3>
+                        <div class="confirmation-summary">
+                            <p><strong>Selected Candidate:</strong> <span id="finalCandidateName"></span></p>
+                            <p><strong>Constituency:</strong> District 5, Capitol City</p>
+                            <p><strong>Election:</strong> General Election 2024</p>
+                        </div>
+                        
+                        <div class="terms-checkbox">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="voteConfirmation" required>
+                                <span class="checkmark"></span>
+                                I confirm that this is my final choice and I understand that my vote cannot be changed once submitted.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-actions">
+                    <button class="btn btn-outline btn-large" id="backStep3">
+                        <i class="fas fa-arrow-left"></i>
+                        Go Back
+                    </button>
+                    <button class="btn btn-primary btn-large" id="submitVote" disabled>
+                        <i class="fas fa-vote-yea"></i>
+                        Submit Vote
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voting Instructions -->
+    <section class="voting-instructions">
+        <div class="container">
+            <h2>Important Voting Information</h2>
+            <div class="instructions-grid">
+                <div class="instruction-card">
+                    <div class="instruction-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your vote is encrypted and completely anonymous. No one can see how you voted.</p>
+                </div>
+                
+                <div class="instruction-card">
+                    <div class="instruction-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>One Vote Per Person</h3>
+                    <p>You can only vote once in this election. Multiple votes are not allowed.</p>
+                </div>
+                
+                <div class="instruction-card">
+                    <div class="instruction-icon">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <h3>No Changes</h3>
+                    <p>Once submitted, your vote cannot be changed or withdrawn.</p>
+                </div>
+                
+                <div class="instruction-card">
+                    <div class="instruction-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <h3>Need Help?</h3>
+                    <p>If you encounter any issues, contact our support team immediately.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>E-JanMat</h4>
+                    <p>Empowering democracy through technology</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="voter-dashboard.html">Dashboard</a></li>
+                        <li><a href="vote-now.html">Vote Now</a></li>
+                        <li><a href="election-results.html">Results</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Info</h4>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> support@e-janmat.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Voter Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/vote.js"></script>
+</body>
+</html> 

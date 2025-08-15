@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Elections - E-JanMat Admin</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .elections-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .elections-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .elections-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .election-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .election-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .election-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .election-title {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .election-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .status-upcoming {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-completed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-cancelled {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .election-body {
+            padding: 1.5rem;
+        }
+        
+        .election-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .info-item i {
+            color: #667eea;
+            width: 20px;
+        }
+        
+        .election-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 10px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-row.full-width {
+            grid-template-columns: 1fr;
+        }
+        
+        .constituency-selection {
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .constituency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .constituency-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .constituency-checkbox:hover {
+            background: #f8f9fa;
+        }
+        
+        .constituency-checkbox.selected {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .elections-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .elections-controls {
+                justify-content: center;
+            }
+            
+            .election-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .election-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .election-actions {
+                justify-content: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .constituency-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                E-JanMat Admin
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="admin-dashboard.html" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-voters.html" class="nav-link">
+                        <i class="fas fa-users"></i> Voters
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-candidates.html" class="nav-link">
+                        <i class="fas fa-user-tie"></i> Candidates
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-elections.html" class="nav-link active">
+                        <i class="fas fa-calendar-check"></i> Elections
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="election-results-admin.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i> Results
+                    </a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="index.html" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main style="margin-top: 80px;">
+        <div class="elections-container">
+            <div class="elections-header">
+                <div>
+                    <h1><i class="fas fa-calendar-check"></i> Manage Elections</h1>
+                    <p>Create and manage election events</p>
+                </div>
+                <div class="elections-controls">
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Elections</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openAddElectionModal()">
+                        <i class="fas fa-plus"></i> Create Election
+                    </button>
+                </div>
+            </div>
+
+            <div id="electionsContainer">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading elections...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Election Modal -->
+    <div id="electionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Create New Election</h3>
+                <span class="close" onclick="closeElectionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="electionForm">
+                    <input type="hidden" id="electionId" name="electionId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Election Title *</label>
+                            <input type="text" id="titleInput" name="title" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Election Type *</label>
+                            <select id="typeInput" name="type" class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option value="general">General Election</option>
+                                <option value="local">Local Election</option>
+                                <option value="by-election">By-Election</option>
+                                <option value="referendum">Referendum</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full-width">
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea id="descriptionInput" name="description" class="form-textarea" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Start Date *</label>
+                            <input type="datetime-local" id="startDateInput" name="start_date" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date *</label>
+                            <input type="datetime-local" id="endDateInput" name="end_date" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Registration Deadline</label>
+                            <input type="datetime-local" id="registrationDeadlineInput" name="registration_deadline" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="statusInput" name="status" class="form-select">
+                                <option value="upcoming">Upcoming</option>
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="constituency-selection">
+                        <h4>Select Constituencies *</h4>
+                        <p>Choose which constituencies will participate in this election</p>
+                        <div class="constituency-grid" id="constituencyGrid">
+                            <!-- Constituencies will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-row full-width" style="margin-top: 2rem;">
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button type="button" class="btn btn-outline" onclick="closeElectionModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Election
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Election Modal -->
+    <div id="viewElectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Election Details</h3>
+                <span class="close" onclick="closeViewElectionModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="viewElectionContent">
+                <!-- Election details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/session.js"></script>
+    <script src="js/manage-elections.js"></script>
+</body>
+</html>

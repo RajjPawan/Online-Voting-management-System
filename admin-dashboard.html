@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - E-JanMat Digital Voting System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Admin Navigation -->
+    <nav class="navbar admin-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>E-JanMat Admin</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="admin-dashboard.html" class="nav-link active">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-voters.html" class="nav-link">Manage Voters</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-candidates.html" class="nav-link">Manage Candidates</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-elections.html" class="nav-link">Manage Elections</a>
+                </li>
+                <li class="nav-item">
+                    <a href="election-results-admin.html" class="nav-link">View Results</a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <div class="admin-menu">
+                    <button class="admin-menu-btn" id="adminMenuBtn">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin User</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="admin-dropdown" id="adminDropdown">
+                        <a href="admin-profile.html"><i class="fas fa-user"></i> Profile</a>
+                        <a href="admin-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                        <a href="#" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Dashboard Header -->
+    <section class="admin-header">
+        <div class="container">
+            <div class="admin-header-content">
+                <h1>Administrative Dashboard</h1>
+                <p>Monitor and manage the voting system</p>
+                <div class="admin-stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalVoters">0</h3>
+                            <p>Total Voters</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalCandidates">0</h3>
+                            <p>Total Candidates</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalVotes">0</h3>
+                            <p>Total Votes Cast</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="activeElections">0</h3>
+                            <p>Active Elections</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Quick Actions -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <a href="manage-voters.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <h3>Add New Voter</h3>
+                            <p>Register a new voter manually</p>
+                        </a>
+                        <a href="manage-candidates.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <h3>Add Candidate</h3>
+                            <p>Register new election candidate</p>
+                        </a>
+                        <a href="manage-elections.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            <h3>Create Election</h3>
+                            <p>Set up new election event</p>
+                        </a>
+                        <a href="election-results-admin.html" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h3>View Results</h3>
+                            <p>Monitor election progress</p>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <!-- Activity items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Pending Approvals -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-clock"></i> Pending Approvals</h2>
+                    </div>
+                    <div class="pending-approvals" id="pendingApprovals">
+                        <!-- Pending items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Election Status -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Election Status</h2>
+                    </div>
+                    <div class="election-status" id="electionStatus">
+                        <!-- Election status will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>E-JanMat Admin</h4>
+                    <p>Advanced administrative control panel</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="admin-dashboard.html">Dashboard</a></li>
+                        <li><a href="manage-voters.html">Voters</a></li>
+                        <li><a href="manage-candidates.html">Candidates</a></li>
+                        <li><a href="manage-elections.html">Elections</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <p><i class="fas fa-envelope"></i> admin@ejanmat.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-JanMat Digital Voting System. Admin Panel.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/session.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

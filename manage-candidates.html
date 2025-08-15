@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Candidates - E-JanMat Digital Voting System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Admin Navigation -->
+    <nav class="navbar admin-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>E-JanMat Admin</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="admin-dashboard.html" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-voters.html" class="nav-link">Manage Voters</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-candidates.html" class="nav-link active">Manage Candidates</a>
+                </li>
+                <li class="nav-item">
+                    <a href="manage-elections.html" class="nav-link">Manage Elections</a>
+                </li>
+                <li class="nav-item">
+                    <a href="election-results-admin.html" class="nav-link">View Results</a>
+                </li>
+            </ul>
+            <div class="nav-buttons">
+                <div class="admin-menu">
+                    <button class="admin-menu-btn" id="adminMenuBtn">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin User</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="admin-dropdown" id="adminDropdown">
+                        <a href="admin-profile.html"><i class="fas fa-user"></i> Profile</a>
+                        <a href="admin-settings.html"><i class="fas fa-cog"></i> Settings</a>
+                        <a href="#" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="admin-header">
+        <div class="container">
+            <div class="admin-header-content">
+                <h1><i class="fas fa-user-tie"></i> Manage Candidates</h1>
+                <p>Add, edit, and manage election candidates with constituency mapping</p>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="addCandidateBtn">
+                        <i class="fas fa-plus"></i> Add New Candidate
+                    </button>
+                    <button class="btn btn-outline" id="bulkImportBtn">
+                        <i class="fas fa-upload"></i> Bulk Import
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label for="electionFilter">Election:</label>
+                    <select id="electionFilter" class="form-select">
+                        <option value="">All Elections</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="constituencyFilter">Constituency:</label>
+                    <select id="constituencyFilter" class="form-select">
+                        <option value="">All Constituencies</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="partyFilter">Party:</label>
+                    <select id="partyFilter" class="form-select">
+                        <option value="">All Parties</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Status:</label>
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Withdrawn">Withdrawn</option>
+                        <option value="Disqualified">Disqualified</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-secondary" id="clearFiltersBtn">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Candidates Table Section -->
+    <section class="candidates-section">
+        <div class="container">
+            <div class="candidates-container">
+                <div class="table-header">
+                    <h2>Candidates List</h2>
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <input type="text" id="searchCandidates" placeholder="Search candidates..." class="form-input">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <button class="btn btn-outline" id="exportBtn">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="candidates-table" id="candidatesTable">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Candidate Name</th>
+                                <th>Party</th>
+                                <th>Constituency</th>
+                                <th>Election</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidatesTableBody">
+                            <!-- Candidates will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add/Edit Candidate Modal -->
+    <div class="modal" id="candidateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Candidate</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="candidateForm" enctype="multipart/form-data">
+                    <input type="hidden" id="candidateId" name="candidateId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="candidateName" class="form-label required">Candidate Name</label>
+                            <input type="text" id="candidateName" name="candidateName" class="form-input" required>
+                            <div class="form-error" id="candidateNameError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="partyName" class="form-label required">Party Name</label>
+                            <input type="text" id="partyName" name="partyName" class="form-input" required>
+                            <div class="form-error" id="partyNameError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="partySymbol" class="form-label">Party Symbol</label>
+                            <input type="text" id="partySymbol" name="partySymbol" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="age" class="form-label">Age</label>
+                            <input type="number" id="age" name="age" class="form-input" min="25" max="100">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="electionId" class="form-label required">Election</label>
+                            <select id="electionId" name="electionId" class="form-select" required>
+                                <option value="">Select Election</option>
+                            </select>
+                            <div class="form-error" id="electionIdError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="constituencyId" class="form-label required">Constituency</label>
+                            <select id="constituencyId" name="constituencyId" class="form-select" required>
+                                <option value="">Select Constituency</option>
+                            </select>
+                            <div class="form-error" id="constituencyIdError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="education" class="form-label">Education</label>
+                            <input type="text" id="education" name="education" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="profession" class="form-label">Profession</label>
+                            <input type="text" id="profession" name="profession" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactEmail" class="form-label">Contact Email</label>
+                            <input type="email" id="contactEmail" name="contactEmail" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactPhone" class="form-label">Contact Phone</label>
+                            <input type="tel" id="contactPhone" name="contactPhone" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="criminalCases" class="form-label">Criminal Cases</label>
+                            <input type="number" id="criminalCases" name="criminalCases" class="form-input" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="assetsDeclared" class="form-label">Assets Declared (₹)</label>
+                            <input type="number" id="assetsDeclared" name="assetsDeclared" class="form-input" min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="biography" class="form-label">Biography</label>
+                        <textarea id="biography" name="biography" class="form-textarea" rows="4" placeholder="Enter candidate's biography and background..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="candidatePhoto" class="form-label">Candidate Photo</label>
+                        <div class="file-upload-container">
+                            <input type="file" id="candidatePhoto" name="candidatePhoto" class="form-file" accept="image/*">
+                            <label for="candidatePhoto" class="file-upload-label">
+                                <i class="fas fa-camera"></i>
+                                <span>Choose Photo</span>
+                            </label>
+                            <div class="file-preview" id="photoPreview"></div>
+                        </div>
+                        <small class="form-help">Upload a clear photo (JPG, PNG, max 5MB)</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nominationDate" class="form-label">Nomination Date</label>
+                            <input type="date" id="nominationDate" name="nominationDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="status" class="form-label">Status</label>
+                            <select id="status" name="status" class="form-select">
+                                <option value="Active">Active</option>
+                                <option value="Withdrawn">Withdrawn</option>
+                                <option value="Disqualified">Disqualified</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">
+                            <i class="fas fa-save"></i> Save Candidate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button class="modal-close" id="closeDeleteModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this candidate? This action cannot be undone.</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>E-JanMat Admin</h4>
+                    <p>Advanced administrative control panel</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="admin-dashboard.html">Dashboard</a></li>
+                        <li><a href="manage-voters.html">Voters</a></li>
+                        <li><a href="manage-candidates.html">Candidates</a></li>
+                        <li><a href="manage-elections.html">Elections</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <p><i class="fas fa-envelope"></i> admin@ejanmat.com</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-JanMat Digital Voting System. Admin Panel.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/manage-candidates.js"></script>
+</body>
+</html>
