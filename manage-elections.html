@@ -304,7 +304,7 @@
                         <option value="completed">Completed</option>
                         <option value="cancelled">Cancelled</option>
                     </select>
-                    <button class="btn btn-primary" onclick="openAddElectionModal()">
+                    <button id="addElectionBtn" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Create Election
                     </button>
                 </div>
@@ -324,7 +324,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modalTitle">Create New Election</h3>
-                <span class="close" onclick="closeElectionModal()">&times;</span>
+                <span class="close">&times;</span>
             </div>
             <div class="modal-body">
                 <form id="electionForm">
@@ -391,7 +391,7 @@
                     
                     <div class="form-row full-width" style="margin-top: 2rem;">
                         <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                            <button type="button" class="btn btn-outline" onclick="closeElectionModal()">Cancel</button>
+                            <button type="button" class="btn btn-outline">Cancel</button>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> Save Election
                             </button>

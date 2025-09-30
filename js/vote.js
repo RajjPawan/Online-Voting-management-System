@@ -1,614 +1,379 @@
-// Vote Now Page JavaScript
+class VoteManager {
+    constructor() {
+        this.currentStep = 1;
+        this.selectedCandidate = null;
+        this.activeElection = null;
+        this.otpTimer = null;
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize voting system
-    initializeVotingSystem();
-    
-    // Start countdown timer
-    startVoteCountdown();
-    
-    // Check user authentication
-    checkUserAuth();
-    
-    // Check if user has already voted
-    checkVotingStatus();
-});
+        this.elements = {
+            // Step Containers
+            steps: document.querySelectorAll('.vote-step'),
+            stepIndicators: document.querySelectorAll('.step-indicator .step'),
 
-let selectedCandidate = null;
-let currentStep = 1;
-let otpCode = '';
+            // Step 1: Candidate Selection
+            candidatesGrid: document.querySelector('.candidates-grid'),
+            nextStep1Btn: document.getElementById('nextStep1'),
 
-function initializeVotingSystem() {
-    // Candidate selection
-    const candidateCards = document.querySelectorAll('.candidate-card');
-    candidateCards.forEach(card => {
-        card.addEventListener('click', function() {
-            selectCandidate(this);
+            // Step 2: Confirmation
+            confirmPhoto: document.getElementById('confirmPhoto'),
+            confirmName: document.getElementById('confirmName'),
+            confirmParty: document.getElementById('confirmParty'),
+            confirmSymbol: document.getElementById('confirmSymbol'),
+            backStep2Btn: document.getElementById('backStep2'),
+            nextStep2Btn: document.getElementById('nextStep2'),
+
+            // Step 3: Verification & Submit
+            otpInputs: document.querySelectorAll('.otp-input'),
+            resendOTPBtn: document.getElementById('resendOTP'),
+            otpTimer: document.getElementById('otpTimer'),
+            countdown: document.getElementById('countdown'),
+            finalCandidateName: document.getElementById('finalCandidateName'),
+            voteConfirmationCheckbox: document.getElementById('voteConfirmation'),
+            backStep3Btn: document.getElementById('backStep3'),
+            submitVoteBtn: document.getElementById('submitVote'),
+
+            // Header
+            electionTitle: document.querySelector('.vote-header-content h1'),
+            electionInfo: document.querySelector('.vote-header-content p'),
+            electionPeriod: document.querySelector('.election-info .fa-calendar + span'),
+            timeRemaining: document.getElementById('voteTimeRemaining'),
+        };
+
+        this.init();
+    }
+
+    async init() {
+        this.bindEvents();
+        await this.loadActiveElection();
+    }
+
+    bindEvents() {
+        this.elements.candidatesGrid.addEventListener('click', e => this.handleCandidateSelection(e));
+        this.elements.nextStep1Btn.addEventListener('click', () => this.goToStep(2));
+        this.elements.nextStep2Btn.addEventListener('click', () => this.goToStep(3));
+        this.elements.backStep2Btn.addEventListener('click', () => this.goToStep(1));
+        this.elements.backStep3Btn.addEventListener('click', () => this.goToStep(2));
+        this.elements.submitVoteBtn.addEventListener('click', () => this.handleSubmitVote());
+        this.elements.resendOTPBtn.addEventListener('click', () => this.requestOTP());
+
+        this.elements.otpInputs.forEach((input, index) => {
+            input.addEventListener('input', () => this.handleOTPInput(input, index));
+            input.addEventListener('keydown', e => this.handleOTPKeydown(e, index));
         });
-    });
-    
-    // Step navigation
-    const nextStep1Btn = document.getElementById('nextStep1');
-    const nextStep2Btn = document.getElementById('nextStep2');
-    const backStep2Btn = document.getElementById('backStep2');
-    const backStep3Btn = document.getElementById('backStep3');
-    const submitVoteBtn = document.getElementById('submitVote');
-    
-    if (nextStep1Btn) {
-        nextStep1Btn.addEventListener('click', () => goToStep(2));
+
+        this.elements.voteConfirmationCheckbox.addEventListener('change', () => {
+            this.elements.submitVoteBtn.disabled = !this.elements.voteConfirmationCheckbox.checked || !this.otpVerified;
+        });
     }
-    
-    if (nextStep2Btn) {
-        nextStep2Btn.addEventListener('click', () => goToStep(3));
-    }
-    
-    if (backStep2Btn) {
-        backStep2Btn.addEventListener('click', () => goToStep(1));
-    }
-    
-    if (backStep3Btn) {
-        backStep3Btn.addEventListener('click', () => goToStep(2));
-    }
-    
-    if (submitVoteBtn) {
-        submitVoteBtn.addEventListener('click', submitVote);
-    }
-    
-    // OTP input handling
-    initializeOTPInputs();
-    
-    // OTP resend functionality
-    const resendOTPBtn = document.getElementById('resendOTP');
-    if (resendOTPBtn) {
-        resendOTPBtn.addEventListener('click', resendOTP);
-    }
-    
-    // Vote confirmation checkbox
-    const voteConfirmationCheckbox = document.getElementById('voteConfirmation');
-    if (voteConfirmationCheckbox) {
-        voteConfirmationCheckbox.addEventListener('change', function() {
-            const submitVoteBtn = document.getElementById('submitVote');
-            if (submitVoteBtn) {
-                submitVoteBtn.disabled = !this.checked;
+
+    async loadActiveElection() {
+        try {
+            const response = await fetch('api/elections.php?status=active');
+            if (!response.ok) throw new Error('Failed to fetch active election.');
+            const elections = await response.json();
+
+            if (elections.length === 0) {
+                this.showError('No active election found.');
+                return;
             }
-        });
-    }
-}
 
-function selectCandidate(card) {
-    // Remove selection from all cards
-    document.querySelectorAll('.candidate-card').forEach(c => {
-        c.classList.remove('selected');
-    });
-    
-    // Select clicked card
-    card.classList.add('selected');
-    
-    // Store selected candidate data
-    selectedCandidate = {
-        id: card.getAttribute('data-candidate-id'),
-        name: card.querySelector('h3').textContent,
-        party: card.querySelector('.party').textContent,
-        photo: card.querySelector('img').src,
-        symbol: card.querySelector('.party-symbol').innerHTML
-    };
-    
-    // Enable next button
-    const nextStep1Btn = document.getElementById('nextStep1');
-    if (nextStep1Btn) {
-        nextStep1Btn.disabled = false;
-    }
-    
-    // Show success message
-    showAlert(`Selected: ${selectedCandidate.name} (${selectedCandidate.party})`, 'success');
-}
+            this.activeElection = elections[0];
+            this.renderElectionDetails();
+            this.startCountdown();
+            await this.loadCandidates();
+            await this.checkVotingStatus();
 
-function goToStep(step) {
-    // Validate current step before proceeding
-    if (!validateCurrentStep(step)) {
-        return;
-    }
-    
-    // Hide current step
-    const currentStepElement = document.getElementById(`step${currentStep}`);
-    if (currentStepElement) {
-        currentStepElement.classList.remove('active');
-    }
-    
-    // Show new step
-    const newStepElement = document.getElementById(`step${step}`);
-    if (newStepElement) {
-        newStepElement.classList.add('active');
-    }
-    
-    // Update step indicator
-    updateStepIndicator(step);
-    
-    // Update current step
-    currentStep = step;
-    
-    // Handle step-specific actions
-    handleStepActions(step);
-    
-    // Scroll to top of step
-    if (newStepElement) {
-        newStepElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-
-function validateCurrentStep(step) {
-    if (step === 2 && !selectedCandidate) {
-        showAlert('Please select a candidate before proceeding', 'error');
-        return false;
-    }
-    
-    if (step === 3 && !selectedCandidate) {
-        showAlert('Please select a candidate before proceeding', 'error');
-        return false;
-    }
-    
-    return true;
-}
-
-function updateStepIndicator(activeStep) {
-    // Update step classes
-    document.querySelectorAll('.step').forEach((step, index) => {
-        const stepNumber = index + 1;
-        step.classList.remove('active', 'completed');
-        
-        if (stepNumber === activeStep) {
-            step.classList.add('active');
-        } else if (stepNumber < activeStep) {
-            step.classList.add('completed');
-        }
-    });
-}
-
-function handleStepActions(step) {
-    switch (step) {
-        case 2:
-            // Populate confirmation data
-            populateConfirmationData();
-            break;
-        case 3:
-            // Generate and send OTP
-            generateAndSendOTP();
-            // Populate final confirmation
-            populateFinalConfirmation();
-            break;
-    }
-}
-
-function populateConfirmationData() {
-    if (!selectedCandidate) return;
-    
-    // Update confirmation card
-    const confirmPhoto = document.getElementById('confirmPhoto');
-    const confirmName = document.getElementById('confirmName');
-    const confirmParty = document.getElementById('confirmParty');
-    const confirmSymbol = document.getElementById('confirmSymbol');
-    
-    if (confirmPhoto) confirmPhoto.src = selectedCandidate.photo;
-    if (confirmName) confirmName.textContent = selectedCandidate.name;
-    if (confirmParty) confirmParty.textContent = selectedCandidate.party;
-    if (confirmSymbol) confirmSymbol.innerHTML = selectedCandidate.symbol;
-}
-
-function populateFinalConfirmation() {
-    if (!selectedCandidate) return;
-    
-    const finalCandidateName = document.getElementById('finalCandidateName');
-    if (finalCandidateName) {
-        finalCandidateName.textContent = selectedCandidate.name;
-    }
-}
-
-function generateAndSendOTP() {
-    // Generate 6-digit OTP
-    otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-    
-    // In a real application, this would be sent via email/SMS
-    console.log('OTP Code:', otpCode);
-    
-    // Show OTP to user (for demo purposes - remove in production)
-    showAlert(`Demo OTP: ${otpCode} (This would be sent to your email in production)`, 'info');
-    
-    // Start OTP timer
-    startOTPTimer();
-    
-    // Enable OTP inputs
-    enableOTPInputs();
-}
-
-function initializeOTPInputs() {
-    const otpInputs = document.querySelectorAll('.otp-input');
-    
-    otpInputs.forEach((input, index) => {
-        input.addEventListener('input', function() {
-            handleOTPInput(this, index);
-        });
-        
-        input.addEventListener('keydown', function(e) {
-            handleOTPKeydown(e, index);
-        });
-    });
-}
-
-function handleOTPInput(input, index) {
-    const value = input.value;
-    
-    if (value.length === 1) {
-        input.classList.add('filled');
-        
-        // Move to next input
-        if (index < 5) {
-            const nextInput = document.querySelector(`[data-index="${index + 1}"]`);
-            if (nextInput) {
-                nextInput.focus();
-            }
-        }
-    } else {
-        input.classList.remove('filled');
-    }
-    
-    // Check if all inputs are filled
-    checkOTPCompletion();
-}
-
-function handleOTPKeydown(e, index) {
-    if (e.key === 'Backspace' && e.target.value === '') {
-        // Move to previous input on backspace
-        if (index > 0) {
-            const prevInput = document.querySelector(`[data-index="${index - 1}"]`);
-            if (prevInput) {
-                prevInput.focus();
-                prevInput.value = '';
-                prevInput.classList.remove('filled');
-            }
+        } catch (error) {
+            console.error('Error loading election:', error);
+            this.showError('Could not load election data. Please try again later.');
         }
     }
-}
 
-function checkOTPCompletion() {
-    const otpInputs = document.querySelectorAll('.otp-input');
-    const allFilled = Array.from(otpInputs).every(input => input.value.length === 1);
-    
-    if (allFilled) {
-        // Verify OTP
-        verifyOTP();
+    async loadCandidates() {
+        try {
+            const response = await fetch(`api/candidates.php?election_id=${this.activeElection.id}`);
+            if (!response.ok) throw new Error('Failed to fetch candidates.');
+            const candidates = await response.json();
+            this.renderCandidates(candidates);
+        } catch (error) {
+            console.error('Error loading candidates:', error);
+            this.showError('Could not load candidates for this election.');
+        }
     }
-}
 
-function verifyOTP() {
-    const otpInputs = document.querySelectorAll('.otp-input');
-    const enteredOTP = Array.from(otpInputs).map(input => input.value).join('');
-    
-    if (enteredOTP === otpCode) {
-        // OTP is correct
-        showAlert('OTP verified successfully!', 'success');
-        enableVoteSubmission();
-    } else {
-        // OTP is incorrect
-        showAlert('Incorrect OTP. Please try again.', 'error');
-        clearOTPInputs();
+    async checkVotingStatus() {
+        try {
+            const response = await fetch(`api/votes.php?election_id=${this.activeElection.id}`);
+            const result = await response.json();
+            if (result.hasVoted) {
+                this.showAlreadyVoted(result.voteDetails);
+            }
+        } catch (error) {
+            console.error('Error checking voting status:', error);
+        }
     }
-}
 
-function clearOTPInputs() {
-    const otpInputs = document.querySelectorAll('.otp-input');
-    otpInputs.forEach(input => {
-        input.value = '';
-        input.classList.remove('filled');
-    });
-    
-    // Focus on first input
-    const firstInput = document.querySelector('[data-index="0"]');
-    if (firstInput) {
-        firstInput.focus();
+    renderElectionDetails() {
+        document.title = `${this.activeElection.name} - Vote Now`;
+        this.elements.electionTitle.textContent = 'Cast Your Vote';
+        this.elements.electionInfo.textContent = `${this.activeElection.name} - ${this.activeElection.constituency_name}`;
+        this.elements.electionPeriod.textContent = `Voting Period: ${new Date(this.activeElection.start_date).toLocaleDateString()} - ${new Date(this.activeElection.end_date).toLocaleDateString()}`;
     }
-}
 
-function enableOTPInputs() {
-    const otpInputs = document.querySelectorAll('.otp-input');
-    otpInputs.forEach(input => {
-        input.disabled = false;
-        input.placeholder = '';
-    });
-    
-    // Focus on first input
-    const firstInput = document.querySelector('[data-index="0"]');
-    if (firstInput) {
-        firstInput.focus();
+    renderCandidates(candidates) {
+        this.elements.candidatesGrid.innerHTML = '';
+        if (candidates.length === 0) {
+            this.elements.candidatesGrid.innerHTML = '<p>No candidates found for this election.</p>';
+            return;
+        }
+
+        candidates.forEach(candidate => {
+            const card = document.createElement('div');
+            card.className = 'candidate-card';
+            card.dataset.candidateId = candidate.id;
+            card.innerHTML = `
+                <div class="candidate-photo">
+                    <img src="${candidate.photo || 'https://via.placeholder.com/150'}" alt="${candidate.name}">
+                </div>
+                <div class="candidate-info">
+                    <h3>${candidate.name}</h3>
+                    <p class="party">${candidate.party}</p>
+                    <div class="party-symbol">
+                        <img src="${candidate.party_symbol || 'https://via.placeholder.com/40'}" alt="${candidate.party} Symbol" style="width: 40px; height: 40px; border-radius: 50%;">
+                    </div>
+                </div>
+                <div class="select-indicator"><i class="fas fa-check-circle"></i></div>
+            `;
+            this.elements.candidatesGrid.appendChild(card);
+        });
     }
-}
 
-function startOTPTimer() {
-    const resendBtn = document.getElementById('resendOTP');
-    const timerSpan = document.getElementById('otpTimer');
-    const countdownSpan = document.getElementById('countdown');
-    
-    if (resendBtn && timerSpan && countdownSpan) {
-        resendBtn.disabled = true;
+    handleCandidateSelection(e) {
+        const card = e.target.closest('.candidate-card');
+        if (!card) return;
+
+        document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        this.selectedCandidate = {
+            id: card.dataset.candidateId,
+            name: card.querySelector('h3').textContent,
+            party: card.querySelector('.party').textContent,
+            photo: card.querySelector('.candidate-photo img').src,
+            symbol: card.querySelector('.party-symbol').innerHTML
+        };
+
+        this.elements.nextStep1Btn.disabled = false;
+    }
+
+    goToStep(stepNumber) {
+        if (stepNumber === 2 && !this.selectedCandidate) {
+            showNotification('Please select a candidate first.', 'error');
+            return;
+        }
+
+        this.currentStep = stepNumber;
+
+        this.elements.steps.forEach(step => step.classList.remove('active'));
+        document.getElementById(`step${stepNumber}`).classList.add('active');
+
+        this.elements.stepIndicators.forEach((indicator, index) => {
+            indicator.classList.remove('active', 'completed');
+            if (index + 1 === stepNumber) {
+                indicator.classList.add('active');
+            } else if (index + 1 < stepNumber) {
+                indicator.classList.add('completed');
+            }
+        });
+
+        if (stepNumber === 2) this.populateConfirmation();
+        if (stepNumber === 3) {
+            this.populateFinalConfirmation();
+            this.requestOTP();
+        }
+    }
+
+    populateConfirmation() {
+        if (!this.selectedCandidate) return;
+        this.elements.confirmPhoto.src = this.selectedCandidate.photo;
+        this.elements.confirmName.textContent = this.selectedCandidate.name;
+        this.elements.confirmParty.textContent = this.selectedCandidate.party;
+        this.elements.confirmSymbol.innerHTML = this.selectedCandidate.symbol;
+    }
+
+    populateFinalConfirmation() {
+        if (!this.selectedCandidate) return;
+        this.elements.finalCandidateName.textContent = this.selectedCandidate.name;
+    }
+
+    async requestOTP() {
+        showNotification('Sending OTP to your registered email...', 'info');
+        try {
+            const response = await fetch('api/votes.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'request_otp', election_id: this.activeElection.id })
+            });
+            const result = await response.json();
+            if (result.success) {
+                showNotification('OTP sent successfully!', 'success');
+                this.startOTPTimer();
+            } else {
+                showNotification(result.message || 'Failed to send OTP.', 'error');
+            }
+        } catch (error) {
+            showNotification('An error occurred while requesting OTP.', 'error');
+        }
+    }
+
+    startOTPTimer() {
+        clearInterval(this.otpTimer);
         let countdown = 60;
-        
-        const timer = setInterval(() => {
+        this.elements.resendOTPBtn.disabled = true;
+        this.elements.otpTimer.style.display = 'inline';
+        this.elements.countdown.textContent = countdown;
+
+        this.otpTimer = setInterval(() => {
             countdown--;
-            countdownSpan.textContent = countdown;
-            
+            this.elements.countdown.textContent = countdown;
             if (countdown <= 0) {
-                clearInterval(timer);
-                resendBtn.disabled = false;
-                timerSpan.style.display = 'none';
-                resendBtn.style.display = 'inline-block';
+                clearInterval(this.otpTimer);
+                this.elements.resendOTPBtn.disabled = false;
+                this.elements.otpTimer.style.display = 'none';
             }
         }, 1000);
     }
-}
 
-function resendOTP() {
-    // Generate new OTP
-    generateAndSendOTP();
-    
-    // Reset timer
-    const timerSpan = document.getElementById('otpTimer');
-    const resendBtn = document.getElementById('resendOTP');
-    
-    if (timerSpan && resendBtn) {
-        timerSpan.style.display = 'inline';
-        resendBtn.style.display = 'none';
-    }
-}
-
-function enableVoteSubmission() {
-    const submitVoteBtn = document.getElementById('submitVote');
-    if (submitVoteBtn) {
-        submitVoteBtn.disabled = false;
-    }
-}
-
-function submitVote() {
-    if (!selectedCandidate) {
-        showAlert('Please select a candidate first', 'error');
-        return;
-    }
-    
-    const voteConfirmation = document.getElementById('voteConfirmation');
-    if (!voteConfirmation || !voteConfirmation.checked) {
-        showAlert('Please confirm your vote before submitting', 'error');
-        return;
-    }
-    
-    // Show loading state
-    const submitBtn = document.getElementById('submitVote');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting Vote...';
-    
-    // Simulate vote submission (replace with actual API call)
-    setTimeout(() => {
-        // Simulate success
-        showVoteSuccess();
-        
-        // Reset button
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-        
-        // Mark user as voted
-        markUserAsVoted();
-        
-        // Redirect to results page after 3 seconds
-        setTimeout(() => {
-            window.location.href = 'election-results.html';
-        }, 3000);
-    }, 2000);
-}
-
-function showVoteSuccess() {
-    // Create success overlay
-    const successOverlay = document.createElement('div');
-    successOverlay.className = 'vote-success-overlay';
-    successOverlay.innerHTML = `
-        <div class="vote-success-content">
-            <div class="success-icon">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <h2>Vote Submitted Successfully!</h2>
-            <p>Thank you for participating in the democratic process.</p>
-            <p><strong>Your vote for ${selectedCandidate.name} has been recorded.</strong></p>
-            <div class="success-details">
-                <p><strong>Election:</strong> General Election 2024</p>
-                <p><strong>Constituency:</strong> District 5, Capitol City</p>
-                <p><strong>Timestamp:</strong> ${new Date().toLocaleString()}</p>
-            </div>
-            <p class="redirect-message">Redirecting to election results...</p>
-        </div>
-    `;
-    
-    // Add styles
-    successOverlay.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.8);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10000;
-        color: white;
-        text-align: center;
-    `;
-    
-    document.body.appendChild(successOverlay);
-    
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-        if (successOverlay.parentNode) {
-            successOverlay.remove();
+    handleOTPInput(input, index) {
+        if (input.value && index < this.elements.otpInputs.length - 1) {
+            this.elements.otpInputs[index + 1].focus();
         }
-    }, 5000);
-}
+        const allFilled = [...this.elements.otpInputs].every(i => i.value);
+        if (allFilled) {
+            this.verifyOTP();
+        }
+    }
 
-function markUserAsVoted() {
-    // Store voting status in localStorage
-    localStorage.setItem('hasVoted_2024', 'true');
-    localStorage.setItem('votedFor_2024', selectedCandidate.id);
-    localStorage.setItem('voteTimestamp_2024', new Date().toISOString());
-}
+    handleOTPKeydown(e, index) {
+        if (e.key === 'Backspace' && !e.target.value && index > 0) {
+            this.elements.otpInputs[index - 1].focus();
+        }
+    }
 
-function startVoteCountdown() {
-    const timeRemainingElement = document.getElementById('voteTimeRemaining');
-    if (!timeRemainingElement) return;
-    
-    // Set election end date (December 20, 2024, 11:59 PM)
-    const electionEndDate = new Date('2024-12-20T23:59:59');
-    
-    function updateCountdown() {
-        const now = new Date();
-        const timeLeft = electionEndDate - now;
-        
-        if (timeLeft <= 0) {
-            timeRemainingElement.textContent = 'Voting Ended';
-            timeRemainingElement.style.color = '#dc3545';
+    async verifyOTP() {
+        const otp = [...this.elements.otpInputs].map(i => i.value).join('');
+        if (otp.length !== 6) return;
+
+        try {
+            const response = await fetch('api/votes.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'verify_otp', otp })
+            });
+            const result = await response.json();
+            if (result.success) {
+                showNotification('OTP verified!', 'success');
+                this.otpVerified = true;
+                this.elements.submitVoteBtn.disabled = !this.elements.voteConfirmationCheckbox.checked;
+            } else {
+                showNotification(result.message || 'Invalid OTP.', 'error');
+                this.otpVerified = false;
+            }
+        } catch (error) {
+            showNotification('An error occurred during OTP verification.', 'error');
+        }
+    }
+
+    async handleSubmitVote() {
+        if (!this.elements.voteConfirmationCheckbox.checked) {
+            showNotification('Please confirm your choice.', 'error');
             return;
         }
-        
-        const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
-        
-        let timeString = '';
-        if (days > 0) {
-            timeString = `${days}d ${hours}h ${minutes}m`;
-        } else if (hours > 0) {
-            timeString = `${hours}h ${minutes}m`;
-        } else {
-            timeString = `${minutes}m`;
+        if (!this.otpVerified) {
+            showNotification('Please verify your OTP first.', 'error');
+            return;
         }
-        
-        timeRemainingElement.textContent = timeString;
-        
-        // Change color based on time remaining
-        if (days <= 1) {
-            timeRemainingElement.style.color = '#dc3545';
-        } else if (days <= 3) {
-            timeRemainingElement.style.color = '#ffc107';
-        } else {
-            timeRemainingElement.style.color = '#28a745';
-        }
-    }
-    
-    // Update countdown immediately and then every minute
-    updateCountdown();
-    setInterval(updateCountdown, 60000);
-}
 
-function checkUserAuth() {
-    // Check if user is logged in
-    const userData = session.getUser();
-    const userRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
-    
-    if (!userData || !userRole) {
-        // Redirect to login if not authenticated
-        window.location.href = 'login.html';
-        return;
-    }
-    
-    // Check if user has access to voting
-    if (userRole !== 'voter') {
-        showAlert('Access denied. Voting is only for registered voters.', 'error');
-        setTimeout(() => {
-            window.location.href = 'login.html';
-        }, 2000);
-        return;
-    }
-}
+        this.elements.submitVoteBtn.disabled = true;
+        this.elements.submitVoteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
 
-function checkVotingStatus() {
-    // Check if user has already voted
-    const hasVoted = localStorage.getItem('hasVoted_2024');
-    
-    if (hasVoted === 'true') {
-        // User has already voted
-        showVoteAlreadySubmitted();
+        try {
+            const response = await fetch('api/votes.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'submit_vote',
+                    election_id: this.activeElection.id,
+                    candidate_id: this.selectedCandidate.id
+                })
+            });
+            const result = await response.json();
+            if (result.success) {
+                this.showVoteSuccess();
+            } else {
+                showNotification(result.message || 'Failed to submit vote.', 'error');
+                this.elements.submitVoteBtn.disabled = false;
+                this.elements.submitVoteBtn.innerHTML = '<i class="fas fa-vote-yea"></i> Submit Vote';
+            }
+        } catch (error) {
+            showNotification('An error occurred while submitting your vote.', 'error');
+        }
     }
-}
 
-function showVoteAlreadySubmitted() {
-    // Create already voted overlay
-    const alreadyVotedOverlay = document.createElement('div');
-    alreadyVotedOverlay.className = 'already-voted-overlay';
-    alreadyVotedOverlay.innerHTML = `
-        <div class="already-voted-content">
-            <div class="already-voted-icon">
-                <i class="fas fa-info-circle"></i>
-            </div>
-            <h2>You Have Already Voted</h2>
-            <p>You have already submitted your vote for this election.</p>
-            <div class="vote-details">
-                <p><strong>Voted for:</strong> <span id="votedForName">Loading...</span></p>
-                <p><strong>Vote timestamp:</strong> <span id="voteTimestamp">Loading...</span></p>
-            </div>
-            <div class="already-voted-actions">
-                <a href="election-results.html" class="btn btn-primary">
-                    <i class="fas fa-chart-bar"></i>
-                    View Results
-                </a>
-                <a href="voter-dashboard.html" class="btn btn-outline">
-                    <i class="fas fa-arrow-left"></i>
-                    Back to Dashboard
-                </a>
-            </div>
-        </div>
-    `;
-    
-    // Add styles
-    alreadyVotedOverlay.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.9);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10000;
-        color: white;
-        text-align: center;
-    `;
-    
-    document.body.appendChild(alreadyVotedOverlay);
-    
-    // Populate vote details
-    const votedForId = localStorage.getItem('votedFor_2024');
-    const voteTimestamp = localStorage.getItem('voteTimestamp_2024');
-    
-    if (votedForId && voteTimestamp) {
-        const votedForName = document.getElementById('votedForName');
-        const voteTimestampSpan = document.getElementById('voteTimestamp');
-        
-        if (votedForName) {
-            // Get candidate name from ID (in real app, this would come from API)
-            const candidateNames = {
-                '1': 'John Smith',
-                '2': 'Mary Johnson',
-                '3': 'Robert Lee'
-            };
-            votedForName.textContent = candidateNames[votedForId] || 'Unknown Candidate';
-        }
-        
-        if (voteTimestampSpan) {
-            voteTimestampSpan.textContent = new Date(voteTimestamp).toLocaleString();
-        }
+    startCountdown() {
+        const endDate = new Date(this.activeElection.end_date).getTime();
+        const interval = setInterval(() => {
+            const now = new Date().getTime();
+            const distance = endDate - now;
+
+            if (distance < 0) {
+                clearInterval(interval);
+                this.elements.timeRemaining.textContent = 'Voting Ended';
+                this.showError('This election has ended.');
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            this.elements.timeRemaining.textContent = `${days}d ${hours}h ${minutes}m`;
+        }, 60000);
+    }
+
+    showError(message) {
+        const votingProcess = document.querySelector('.voting-process');
+        votingProcess.innerHTML = `<div class="error-message">${message}</div>`;
+    }
+
+    showAlreadyVoted(voteDetails) {
+        const overlay = document.createElement('div');
+        overlay.className = 'already-voted-overlay';
+        overlay.innerHTML = `
+            <div class="already-voted-content">
+                <div class="already-voted-icon"><i class="fas fa-info-circle"></i></div>
+                <h2>You Have Already Voted</h2>
+                <p>You submitted your vote for this election on ${new Date(voteDetails.timestamp).toLocaleString()}.</p>
+                <div class="already-voted-actions">
+                    <a href="election-results.html" class="btn btn-primary">View Results</a>
+                    <a href="voter-dashboard.html" class="btn btn-outline">Dashboard</a>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+    }
+
+    showVoteSuccess() {
+        const overlay = document.createElement('div');
+        overlay.className = 'vote-success-overlay';
+        overlay.innerHTML = `
+            <div class="vote-success-content">
+                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                <h2>Vote Submitted Successfully!</h2>
+                <p>Your vote for <strong>${this.selectedCandidate.name}</strong> has been recorded.</p>
+                <p class="redirect-message">Redirecting to dashboard...</p>
+            </div>`;
+        document.body.appendChild(overlay);
+        setTimeout(() => window.location.href = 'voter-dashboard.html', 4000);
     }
 }
 
-// Export functions for use in other scripts
-window.voting = {
-    selectCandidate,
-    goToStep,
-    submitVote,
-    checkVotingStatus
-}; 
+document.addEventListener('DOMContentLoaded', () => new VoteManager());

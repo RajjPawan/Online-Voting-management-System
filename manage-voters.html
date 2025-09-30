@@ -372,10 +372,10 @@
                         <option value="inactive">Inactive</option>
                         <option value="pending">Pending</option>
                     </select>
-                    <button class="btn btn-primary" onclick="openAddVoterModal()">
+                    <button id="addVoterBtn" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Add Voter
                     </button>
-                    <button class="btn btn-secondary" onclick="exportVoters()">
+                    <button id="exportVotersBtn" class="btn btn-secondary">
                         <i class="fas fa-download"></i> Export
                     </button>
                 </div>
@@ -395,11 +395,11 @@
                 </div>
                 
                 <div class="pagination" id="paginationContainer" style="display: none;">
-                    <button id="prevBtn" onclick="changePage(-1)">
+                    <button id="prevBtn">
                         <i class="fas fa-chevron-left"></i> Previous
                     </button>
                     <span id="pageInfo">Page 1 of 1</span>
-                    <button id="nextBtn" onclick="changePage(1)">
+                    <button id="nextBtn">
                         Next <i class="fas fa-chevron-right"></i>
                     </button>
                 </div>
@@ -412,7 +412,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modalTitle">Add New Voter</h3>
-                <span class="close" onclick="closeVoterModal()">&times;</span>
+                <span id="closeVoterModalBtn" class="close">&times;</span>
             </div>
             <div class="modal-body">
                 <form id="voterForm" enctype="multipart/form-data">
@@ -485,7 +485,7 @@
                     
                     <div class="form-row full-width" style="margin-top: 2rem;">
                         <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                            <button type="button" class="btn btn-outline" onclick="closeVoterModal()">Cancel</button>
+                            <button type="button" id="cancelVoterModalBtn" class="btn btn-outline">Cancel</button>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> Save Voter
                             </button>
@@ -501,7 +501,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Voter Details</h3>
-                <span class="close" onclick="closeViewVoterModal()">&times;</span>
+                <span id="closeViewVoterModalBtn" class="close">&times;</span>
             </div>
             <div class="modal-body" id="viewVoterContent">
                 <!-- Voter details will be populated here -->

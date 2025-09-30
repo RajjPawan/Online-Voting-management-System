@@ -60,24 +60,48 @@ function handleLogin(event) {
         return;
     }
     
-    // Show loading state
     const submitBtn = event.target.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
     
-    // Simulate login process (replace with actual API call)
-    setTimeout(() => {
-        if (loginData.role === 'voter') {
-            handleVoterLogin(loginData);
-        } else if (loginData.role === 'admin') {
-            handleAdminLogin(loginData);
+    // If admin is selected, redirect to the admin login page
+    if (loginData.role === 'admin') {
+        window.location.href = 'admin-login.html';
+        return;
+    }
+
+    // Handle voter login with API call
+    fetch('api/voter_login.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            username: loginData.username, 
+            password: loginData.password 
+        }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showAlert('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+                window.location.href = data.redirect;
+            }, 1500);
+        } else {
+            showLoginErrors([data.message || 'An unknown error occurred.']);
         }
-        
+    })
+    .catch(error => {
+        console.error('Login Error:', error);
+        showLoginErrors(['An error occurred while trying to log in. Please try again.']);
+    })
+    .finally(() => {
         // Reset button
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
-    }, 2000);
+    });
 }
 
 function validateLoginForm(data) {
@@ -149,64 +173,6 @@ function showLoginErrors(errors) {
     }, 5000);
 }
 
-function handleVoterLogin(loginData) {
-    // Simulate successful voter login
-    const userData = {
-        id: 'voter_001',
-        username: loginData.username,
-        role: 'voter',
-        name: 'John Doe',
-        email: 'john.doe@example.com',
-        constituency: 'District 5',
-        registrationStatus: 'approved'
-    };
-    
-    // Store user data (in real app, this would be a JWT token)
-    if (loginData.remember) {
-        localStorage.setItem('userData', JSON.stringify(userData));
-        localStorage.setItem('userRole', 'voter');
-    } else {
-        sessionStorage.setItem('userData', JSON.stringify(userData));
-        sessionStorage.setItem('userRole', 'voter');
-    }
-    
-    // Show success message
-    showAlert('Login successful! Redirecting to dashboard...', 'success');
-    
-    // Redirect to voter dashboard
-    setTimeout(() => {
-        window.location.href = 'voter-dashboard.html';
-    }, 1500);
-}
-
-function handleAdminLogin(loginData) {
-    // Simulate successful admin login
-    const adminData = {
-        id: 'admin_001',
-        username: loginData.username,
-        role: 'admin',
-        name: 'Admin User',
-        email: 'admin@ejanmat.com',
-        permissions: ['manage_voters', 'manage_candidates', 'manage_elections', 'view_results']
-    };
-    
-    // Store admin data
-    if (loginData.remember) {
-        localStorage.setItem('userData', JSON.stringify(adminData));
-        localStorage.setItem('userRole', 'admin');
-    } else {
-        sessionStorage.setItem('userData', JSON.stringify(adminData));
-        sessionStorage.setItem('userRole', 'admin');
-    }
-    
-    // Show success message
-    showAlert('Admin login successful! Redirecting to admin panel...', 'success');
-    
-    // Redirect to admin dashboard
-    setTimeout(() => {
-        window.location.href = 'admin-dashboard.html';
-    }, 1500);
-}
 
 function initializeFormValidation() {
     const inputs = document.querySelectorAll('.form-input');
